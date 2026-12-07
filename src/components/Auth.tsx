@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
+import { handleOAuthRedirect } from '../lib/oauth';
 
 export default function Auth() {
   const [email, setEmail] = useState('');
@@ -7,6 +8,16 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // This page can also be the OAuth redirect target (opened as the login
+    // window). Finish the sign-in and close once the session is stored.
+    handleOAuthRedirect().then((result) => {
+      if (result === 'signed-in') {
+        window.close();
+      }
+    });
+  }, []);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,18 +46,28 @@ export default function Auth() {
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: window.location.origin,
+          // Redirect back to this extension's own page so the session is
+          // captured and stored where the extension can read it.
+          redirectTo: `${window.location.origin}/index.html`,
+          skipBrowserRedirect: true,
         },
       });
 
       if (error) throw error;
+      if (!data?.url) throw new Error('Could not start Google sign-in');
 
-      if (data?.url) {
-        window.open(data.url, '_blank');
-        setTimeout(() => {
+      const loginWindow = window.open(
+        data.url,
+        'wonderflow_oauth',
+        'popup=yes,width=480,height=720'
+      );
+
+      const pollClosed = setInterval(() => {
+        if (loginWindow?.closed) {
+          clearInterval(pollClosed);
           setGoogleLoading(false);
-        }, 3000);
-      }
+        }
+      }, 500);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to sign in with Google');
       setGoogleLoading(false);
