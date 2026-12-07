@@ -1,17 +1,16 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import type { Database } from '../lib/database.types';
-import { ArrowLeft, Search, Copy, Check, Link2, ExternalLink, Zap, Folder } from 'lucide-react';
+import { Search, Copy, Check, Link2, ExternalLink, Zap, Folder } from 'lucide-react';
 
 type UtmLink = Database['public']['Tables']['utm_links']['Row'];
 type UtmFolder = Database['public']['Tables']['utm_folders']['Row'];
 
 interface TrackingLinksListProps {
   workspaceId: string;
-  onBack: () => void;
 }
 
-export default function TrackingLinksList({ workspaceId, onBack }: TrackingLinksListProps) {
+export default function TrackingLinksList({ workspaceId }: TrackingLinksListProps) {
   const [links, setLinks] = useState<UtmLink[]>([]);
   const [folders, setFolders] = useState<UtmFolder[]>([]);
   const [loading, setLoading] = useState(true);
@@ -84,20 +83,12 @@ export default function TrackingLinksList({ workspaceId, onBack }: TrackingLinks
   });
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50">
+    <div className="flex-1 flex flex-col bg-gray-50">
       <header className="bg-white border-b border-gray-200 shadow-sm">
         <div className="px-4 py-3">
-          <div className="flex items-center gap-3 mb-3">
-            <button
-              onClick={onBack}
-              className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-600" />
-            </button>
-            <div className="flex items-center gap-2">
-              <Link2 className="w-5 h-5 text-primary" />
-              <h1 className="text-lg font-bold text-gray-900">Tracking Links</h1>
-            </div>
+          <div className="flex items-center gap-2 mb-3">
+            <Link2 className="w-5 h-5 text-primary" />
+            <h1 className="text-lg font-bold text-gray-900">Tracking Links</h1>
           </div>
 
           <div className="relative">

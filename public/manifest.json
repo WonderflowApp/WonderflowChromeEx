@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Wonderflow",
   "version": "1.1.0",
-  "description": "Access your Wonderflow marketing audiences, copy, tracking links, and creative assets.",
+  "description": "Quickly find and copy your Wonderflow tracking links.",
   "permissions": [
     "storage",
     "sidePanel"
